@@ -1,0 +1,9 @@
+{
+  "appId": "com.fitness.checkin",
+  "appName": "增肌打卡",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}
