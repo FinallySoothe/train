@@ -30,9 +30,12 @@ public final class Dtos {
     public record DashboardVO(LocalDate date, LocalDate weekStart, int weekDone, int weekTotal,
                               AlertVO alert, SessionVO todaySession,
                               LocalDate nextTrainDate, String nextTrainLabel,
-                              List<MealVO> meals, BigDecimal latestWeight) {}
+                              List<MealVO> meals, BigDecimal latestWeight,
+                              List<SessionBriefVO> advanceCandidates) {}
 
     public record PostponeRequest(LocalDate newDate) {}
+
+    public record AdvanceRequest(LocalDate targetDate) {}
 
     public record CompleteRequest(List<SetLogVO> setLogs) {}
 

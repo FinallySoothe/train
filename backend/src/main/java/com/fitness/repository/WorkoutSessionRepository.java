@@ -10,9 +10,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, Long> {
 
-    List<WorkoutSession> findByWeekStartOrderByScheduledDate(LocalDate weekStart);
+    List<WorkoutSession> findByUserIdAndWeekStartOrderByScheduledDate(Long userId, LocalDate weekStart);
 
-    List<WorkoutSession> findByStatusAndWeekStartBefore(SessionStatus status, LocalDate weekStart);
+    List<WorkoutSession> findByUserIdAndStatusAndWeekStartBefore(Long userId, SessionStatus status, LocalDate weekStart);
 
-    Optional<WorkoutSession> findTopByDayTypeAndStatusOrderByCompletedAtDesc(DayType dayType, SessionStatus status);
+    Optional<WorkoutSession> findTopByUserIdAndDayTypeAndStatusOrderByCompletedAtDesc(Long userId, DayType dayType, SessionStatus status);
+
+    long countByUserIdAndWeekStart(Long userId, LocalDate weekStart);
 }

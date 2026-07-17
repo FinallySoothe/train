@@ -1,7 +1,10 @@
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\common\ApiResponse.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\common\BizException.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\common\GlobalExceptionHandler.java
-D:\chat\train\fitness-app\backend\src\main\java\com\fitness\config\CorsConfig.java
+D:\chat\train\fitness-app\backend\src\main\java\com\fitness\config\JwtAuthenticationFilter.java
+D:\chat\train\fitness-app\backend\src\main\java\com\fitness\config\JwtUtil.java
+D:\chat\train\fitness-app\backend\src\main\java\com\fitness\config\WebConfig.java
+D:\chat\train\fitness-app\backend\src\main\java\com\fitness\controller\AuthController.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\controller\DashboardController.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\controller\MealController.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\controller\SessionController.java
@@ -11,12 +14,14 @@ D:\chat\train\fitness-app\backend\src\main\java\com\fitness\entity\DayType.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\entity\Exercise.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\entity\MealLog.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\entity\SessionStatus.java
+D:\chat\train\fitness-app\backend\src\main\java\com\fitness\entity\User.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\entity\WeightRecord.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\entity\WorkoutSession.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\entity\WorkoutSetLog.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\FitnessApplication.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\repository\ExerciseRepository.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\repository\MealLogRepository.java
+D:\chat\train\fitness-app\backend\src\main\java\com\fitness\repository\UserRepository.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\repository\WeightRecordRepository.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\repository\WorkoutSessionRepository.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\repository\WorkoutSetLogRepository.java
@@ -24,4 +29,5 @@ D:\chat\train\fitness-app\backend\src\main\java\com\fitness\service\DashboardSer
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\service\MealPlanConfig.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\service\MealService.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\service\SessionService.java
+D:\chat\train\fitness-app\backend\src\main\java\com\fitness\service\UserService.java
 D:\chat\train\fitness-app\backend\src\main\java\com\fitness\service\WeightService.java

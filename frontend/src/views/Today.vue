@@ -62,7 +62,12 @@
 
       <!-- 休息日 -->
       <van-cell-group inset class="block" v-else>
-        <van-cell title="今天没有安排训练" :label="nextLabel" icon="smile-o" />
+        <van-cell title="今天没有安排训练" :label="nextLabel" icon="smile-o">
+          <template #right-icon>
+            <van-button v-if="dash.advanceCandidates?.length > 0" size="small" plain type="primary"
+              @click="showAdvance = true">提前锻炼</van-button>
+          </template>
+        </van-cell>
       </van-cell-group>
 
       <!-- 六餐打卡 -->
@@ -95,6 +100,15 @@
         <van-empty v-if="postponeOptions.length === 0" description="本周已没有可推迟的日期" />
       </div>
     </van-action-sheet>
+
+    <!-- 提前锻炼选择 -->
+    <van-action-sheet v-model:show="showAdvance" title="今天要提前练哪个？">
+      <div class="postpone-list">
+        <van-cell v-for="s in dash.advanceCandidates" :key="s.id" :title="s.dayTypeLabel"
+          :label="`原安排：${s.scheduledDate}`" clickable is-link @click="onAdvance(s.id)" />
+        <van-empty v-if="!dash.advanceCandidates?.length" description="本周没有可提前的训练" />
+      </div>
+    </van-action-sheet>
   </div>
 </template>
 
@@ -107,6 +121,7 @@ const dash = ref(null)
 const openedExercises = ref([])
 const logsForm = reactive({})
 const showPostpone = ref(false)
+const showAdvance = ref(false)
 
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
@@ -170,6 +185,13 @@ async function onPostpone(date) {
   await api.postpone(dash.value.todaySession.id, date)
   showPostpone.value = false
   showSuccessToast('已推迟')
+  await load()
+}
+
+async function onAdvance(sessionId) {
+  await api.advance(sessionId, dash.value.date)
+  showAdvance.value = false
+  showSuccessToast('已提前到今天')
   await load()
 }
 

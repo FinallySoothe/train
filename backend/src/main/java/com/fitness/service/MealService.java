@@ -15,13 +15,14 @@ public class MealService {
     private final MealLogRepository mealLogRepo;
 
     @Transactional
-    public void check(LocalDate date, Integer mealType, Boolean checked) {
+    public void check(Long userId, LocalDate date, Integer mealType, Boolean checked) {
         if (date == null || mealType == null || mealType < 1 || mealType > 6) {
             throw new BizException("参数不正确");
         }
-        MealLog log = mealLogRepo.findByLogDateAndMealType(date, mealType)
+        MealLog log = mealLogRepo.findByUserIdAndLogDateAndMealType(userId, date, mealType)
                 .orElseGet(() -> {
                     MealLog m = new MealLog();
+                    m.setUserId(userId);
                     m.setLogDate(date);
                     m.setMealType(mealType);
                     return m;

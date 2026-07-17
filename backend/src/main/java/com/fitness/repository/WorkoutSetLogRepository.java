@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface WorkoutSetLogRepository extends JpaRepository<WorkoutSetLog, Long> {
 
-    List<WorkoutSetLog> findBySessionIdOrderByExerciseIdAscSetNoAsc(Long sessionId);
+    List<WorkoutSetLog> findByUserIdAndSessionIdOrderByExerciseIdAscSetNoAsc(Long userId, Long sessionId);
 
-    void deleteBySessionId(Long sessionId);
+    void deleteByUserIdAndSessionId(Long userId, Long sessionId);
 }

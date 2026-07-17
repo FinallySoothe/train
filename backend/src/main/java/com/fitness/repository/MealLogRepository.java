@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface MealLogRepository extends JpaRepository<MealLog, Long> {
 
-    List<MealLog> findByLogDate(LocalDate logDate);
+    List<MealLog> findByUserIdAndLogDate(Long userId, LocalDate logDate);
 
-    Optional<MealLog> findByLogDateAndMealType(LocalDate logDate, Integer mealType);
+    Optional<MealLog> findByUserIdAndLogDateAndMealType(Long userId, LocalDate logDate, Integer mealType);
 }

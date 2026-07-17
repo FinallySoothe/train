@@ -1,8 +1,10 @@
 package com.fitness.controller;
 
 import com.fitness.common.ApiResponse;
+import com.fitness.config.WebConfig;
 import com.fitness.dto.Dtos.DashboardVO;
 import com.fitness.service.DashboardService;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -15,10 +17,12 @@ public class DashboardController {
 
     private final DashboardService dashboardService;
 
-    /** date 参数仅用于调试模拟"今天"，正常使用不传 */
     @GetMapping("/dashboard")
     public ApiResponse<DashboardVO> dashboard(
+            HttpServletRequest request,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        return ApiResponse.ok(dashboardService.getDashboard(date));
+        Long userId = WebConfig.currentUserId(request);
+        if (userId == null) return ApiResponse.error("请先登录");
+        return ApiResponse.ok(dashboardService.getDashboard(userId, date));
     }
 }

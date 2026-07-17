@@ -1,0 +1,14 @@
+# 前端依赖与构建产物
+node_modules/
+frontend/dist/
+
+# 日志
+*.log
+
+# IDE
+.idea/
+*.iml
+
+# 二进制产物（APK / 独立 jar）
+*.apk
+/fitness-backend-1.0.0.jar

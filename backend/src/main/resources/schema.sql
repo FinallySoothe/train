@@ -17,19 +17,22 @@ CREATE TABLE IF NOT EXISTS exercise (
 -- 每周训练任务
 CREATE TABLE IF NOT EXISTS workout_session (
     id             BIGINT      NOT NULL AUTO_INCREMENT,
+    user_id        BIGINT      NULL COMMENT '所属用户',
     week_start     DATE        NOT NULL COMMENT '所属周的周一',
     day_type       VARCHAR(16) NOT NULL COMMENT '训练日类型',
     scheduled_date DATE        NOT NULL COMMENT '当前安排日期(可推迟)',
     status         VARCHAR(16) NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/DONE/MISSED',
     completed_at   DATETIME    NULL COMMENT '完成时间',
     PRIMARY KEY (id),
-    UNIQUE KEY uk_week_day (week_start, day_type),
-    KEY idx_scheduled (scheduled_date)
+    UNIQUE KEY uk_user_week_day (user_id, week_start, day_type),
+    KEY idx_scheduled (scheduled_date),
+    KEY idx_user_id (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='每周训练任务';
 
 -- 动作组记录
 CREATE TABLE IF NOT EXISTS workout_set_log (
     id          BIGINT        NOT NULL AUTO_INCREMENT,
+    user_id     BIGINT        NULL COMMENT '所属用户',
     session_id  BIGINT        NOT NULL COMMENT '所属训练任务',
     exercise_id BIGINT        NOT NULL COMMENT '动作',
     set_no      INT           NOT NULL COMMENT '第几组',
@@ -37,26 +40,31 @@ CREATE TABLE IF NOT EXISTS workout_set_log (
     reps        INT           NOT NULL COMMENT '完成次数',
     PRIMARY KEY (id),
     KEY idx_session (session_id),
-    KEY idx_exercise (exercise_id)
+    KEY idx_exercise (exercise_id),
+    KEY idx_user_id (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='动作组记录';
 
 -- 六餐打卡
 CREATE TABLE IF NOT EXISTS meal_log (
     id        BIGINT     NOT NULL AUTO_INCREMENT,
+    user_id   BIGINT     NULL COMMENT '所属用户',
     log_date  DATE       NOT NULL COMMENT '日期',
     meal_type INT        NOT NULL COMMENT '1早餐 2上午加餐 3午餐 4下午加餐 5晚餐 6练后加餐',
     checked   TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否完成',
     PRIMARY KEY (id),
-    UNIQUE KEY uk_date_meal (log_date, meal_type)
+    UNIQUE KEY uk_user_date_meal (user_id, log_date, meal_type),
+    KEY idx_user_id (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='六餐打卡';
 
 -- 体重记录
 CREATE TABLE IF NOT EXISTS weight_record (
     id          BIGINT       NOT NULL AUTO_INCREMENT,
+    user_id     BIGINT       NULL COMMENT '所属用户',
     record_date DATE         NOT NULL COMMENT '日期',
     weight_kg   DECIMAL(5,2) NOT NULL COMMENT '体重kg',
     PRIMARY KEY (id),
-    UNIQUE KEY uk_date (record_date)
+    UNIQUE KEY uk_user_date (user_id, record_date),
+    KEY idx_user_id (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='体重记录';
 
 -- 动作种子数据（与增肌增重计划一致）
@@ -89,3 +97,19 @@ INSERT INTO exercise (name, day_type, target_sets, rep_range, sort_order) VALUES
 ('髋外展或臀桥',       'LOWER_B', 3, '12',    4),
 ('提踵',               'LOWER_B', 4, '15',    5),
 ('平板支撑',           'LOWER_B', 3, '60秒',  6);
+
+-- ============================================
+-- 用户登录与数据隔离改造（v2）
+-- ============================================
+
+-- 用户表
+CREATE TABLE IF NOT EXISTS user (
+    id           BIGINT       NOT NULL AUTO_INCREMENT,
+    username     VARCHAR(32)  NOT NULL COMMENT '用户名',
+    password     VARCHAR(128) NOT NULL COMMENT 'BCrypt密码哈希',
+    created_at   DATETIME     DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户';
+
+-- 注：user_id 列与唯一键已并入上方建表语句；存量库请执行 schema-v2.sql 增量迁移

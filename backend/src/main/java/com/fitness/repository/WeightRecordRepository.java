@@ -8,9 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface WeightRecordRepository extends JpaRepository<WeightRecord, Long> {
 
-    List<WeightRecord> findAllByOrderByRecordDateAsc();
+    List<WeightRecord> findByUserIdOrderByRecordDateAsc(Long userId);
 
-    Optional<WeightRecord> findByRecordDate(LocalDate recordDate);
+    Optional<WeightRecord> findByUserIdAndRecordDate(Long userId, LocalDate recordDate);
 
-    Optional<WeightRecord> findTopByOrderByRecordDateDesc();
+    Optional<WeightRecord> findTopByUserIdOrderByRecordDateDesc(Long userId);
 }

@@ -24,12 +24,12 @@ public class DashboardService {
     private final WeightRecordRepository weightRepo;
 
     @Transactional
-    public DashboardVO getDashboard(LocalDate date) {
+    public DashboardVO getDashboard(Long userId, LocalDate date) {
         LocalDate today = date == null ? LocalDate.now() : date;
         LocalDate weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         LocalDate sunday = weekStart.plusDays(6);
 
-        List<WorkoutSession> sessions = sessionService.settleAndPrepareWeek(today);
+        List<WorkoutSession> sessions = sessionService.settleAndPrepareWeek(userId, today);
 
         int weekDone = (int) sessions.stream().filter(s -> s.getStatus() == SessionStatus.DONE).count();
         List<WorkoutSession> pendings = sessions.stream()
@@ -47,15 +47,23 @@ public class DashboardService {
                 .filter(s -> s.getScheduledDate().isAfter(today))
                 .findFirst().orElse(null);
 
-        List<MealVO> meals = buildMeals(today);
-        BigDecimal latestWeight = weightRepo.findTopByOrderByRecordDateDesc()
+        List<MealVO> meals = buildMeals(userId, today);
+        BigDecimal latestWeight = weightRepo.findTopByUserIdOrderByRecordDateDesc(userId)
                 .map(w -> w.getWeightKg()).orElse(null);
 
+        List<SessionBriefVO> advanceCandidates = todaySession == null
+                ? pendings.stream()
+                        .filter(s -> !s.getScheduledDate().equals(today))
+                        .map(s -> new SessionBriefVO(s.getId(), s.getDayType().name(), s.getDayType().getLabel(),
+                                s.getScheduledDate(), s.getStatus().name(), s.getCompletedAt()))
+                        .toList()
+                : List.of();
+
         return new DashboardVO(today, weekStart, weekDone, sessions.size(), alert,
-                todaySession == null ? null : sessionService.toSessionVO(todaySession),
+                todaySession == null ? null : sessionService.toSessionVO(userId, todaySession),
                 next == null ? null : next.getScheduledDate(),
                 next == null ? null : next.getDayType().getLabel(),
-                meals, latestWeight);
+                meals, latestWeight, advanceCandidates);
     }
 
     private AlertVO buildAlert(LocalDate today, LocalDate sunday, List<WorkoutSession> sessions,
@@ -67,7 +75,6 @@ public class DashboardService {
                     : new AlertVO("NONE", "本周训练已结束");
         }
 
-        // 今天到周日之间、还没被已完成训练占用的天数 = 可用来训练的天数
         Set<LocalDate> doneDays = sessions.stream()
                 .filter(s -> s.getStatus() == SessionStatus.DONE)
                 .map(WorkoutSession::getScheduledDate)
@@ -102,8 +109,8 @@ public class DashboardService {
         return new AlertVO("REST", "今天是休息日，吃够 6 餐、睡够 8 小时");
     }
 
-    private List<MealVO> buildMeals(LocalDate today) {
-        Map<Integer, Boolean> checkedMap = mealLogRepo.findByLogDate(today).stream()
+    private List<MealVO> buildMeals(Long userId, LocalDate today) {
+        Map<Integer, Boolean> checkedMap = mealLogRepo.findByUserIdAndLogDate(userId, today).stream()
                 .collect(Collectors.toMap(m -> m.getMealType(), m -> m.getChecked()));
         return MealPlanConfig.MEALS.stream()
                 .map(def -> new MealVO(def.mealType(), def.name(), def.time(), def.content(),

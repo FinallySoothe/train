@@ -26,23 +26,24 @@ public class WeightService {
 
     private final WeightRecordRepository weightRepo;
 
-    public WeightChartVO chart() {
-        List<WeightPointVO> points = weightRepo.findAllByOrderByRecordDateAsc().stream()
+    public WeightChartVO chart(Long userId) {
+        List<WeightPointVO> points = weightRepo.findByUserIdOrderByRecordDateAsc(userId).stream()
                 .map(w -> new WeightPointVO(w.getRecordDate(), w.getWeightKg()))
                 .toList();
         return new WeightChartVO(points, TARGET_KG, MILESTONES);
     }
 
     @Transactional
-    public void add(LocalDate date, BigDecimal weightKg) {
+    public void add(Long userId, LocalDate date, BigDecimal weightKg) {
         if (date == null || weightKg == null) {
             throw new BizException("请填写日期和体重");
         }
         if (weightKg.compareTo(new BigDecimal("30")) < 0 || weightKg.compareTo(new BigDecimal("150")) > 0) {
             throw new BizException("体重数值不合理，请检查");
         }
-        WeightRecord record = weightRepo.findByRecordDate(date).orElseGet(() -> {
+        WeightRecord record = weightRepo.findByUserIdAndRecordDate(userId, date).orElseGet(() -> {
             WeightRecord w = new WeightRecord();
+            w.setUserId(userId);
             w.setRecordDate(date);
             return w;
         });
